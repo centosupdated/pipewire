@@ -14,7 +14,7 @@
 
 Name:           pipewire
 Summary:        Media Sharing Server
-Version:        0.2.5
+Version:        0.2.7
 Release:        1%{?snap:.%{snap}git%{shortcommit}}%{?dist}
 License:        LGPLv2+
 URL:            https://pipewire.org/
@@ -23,12 +23,10 @@ URL:            https://pipewire.org/
 # cd pipewire; git reset --hard %{gitcommit}; ./autogen.sh; make; make distcheck
 Source0:        pipewire-%{version}-%{gitrel}-g%{shortcommit}.tar.gz
 %else
-Source0:        https://github.com/PipeWire/pipewire/archive/%{version}.tar.gz
+Source0:        https://github.com/PipeWire/pipewire/archive/%{version}/pipewire-%{version}.tar.gz
 %endif
 
 ## upstream patches
-Patch0:		0001-Avoid-invalid-conversion-error-with-C-compilators.patch
-Patch1:		0002-Revert-meson-Use-feature-for-GStreamer-and-make-it-a.patch
 
 ## upstreamable patches
 
@@ -70,7 +68,7 @@ systems.
 %package libs
 Summary:        Libraries for PipeWire clients
 License:        LGPLv2+
-Requires:       %{name}%{?_isa} = %{version}-%{release}
+Recommends:     %{name}%{?_isa} = %{version}-%{release}
 
 %description libs
 This package contains the runtime libraries for any application that wishes
@@ -79,7 +77,6 @@ to interface with a PipeWire media server.
 %package devel
 Summary:        Headers and libraries for PipeWire client development
 License:        LGPLv2+
-Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       %{name}-libs%{?_isa} = %{version}-%{release}
 %description devel
 Headers and libraries for developing applications that can communicate with
@@ -104,11 +101,8 @@ This package contains command line utilities for the PipeWire media server.
 %prep
 %setup -q -T -b0 -n %{name}-%{version}%{?gitrel:-%{gitrel}-g%{shortcommit}}
 
-%patch0 -p1 -b .0000
-%patch1 -p1 -b .0001
-
 %build
-%meson -D docs=true -D man=true -D gstreamer=true -D systemd=true
+%meson -D docs=true -D man=true -D gstreamer=enabled -D systemd=true
 %meson_build
 
 %install
@@ -126,7 +120,7 @@ getent passwd pipewire >/dev/null || \
     useradd -r -g pipewire -d %{_localstatedir}/run/pipewire -s /sbin/nologin -c "PipeWire System Daemon" pipewire
 exit 0
 
-%ldconfig_scriptlets
+%ldconfig_scriptlets libs
 
 %files
 %license LICENSE GPL LGPL
@@ -136,17 +130,18 @@ exit 0
 %{_userunitdir}/sockets.target.wants/pipewire.socket
 %endif
 %{_bindir}/pipewire
-%{_libdir}/libpipewire-%{apiversion}.so.*
-%{_libdir}/gstreamer-1.0/libgstpipewire.*
 %{_libdir}/pipewire-%{apiversion}/
 %{_libdir}/spa/
 %{_mandir}/man1/pipewire.1*
+%dir %{_sysconfdir}/pipewire/
 %{_sysconfdir}/pipewire/pipewire.conf
+%{_mandir}/man5/pipewire.conf.5*
 
 %files libs
 %license LICENSE GPL LGPL
 %doc README
-%dir %{_sysconfdir}/pipewire/
+%{_libdir}/gstreamer-1.0/libgstpipewire.*
+%{_libdir}/libpipewire-%{apiversion}.so.*
 
 %files devel
 %{_libdir}/libpipewire-%{apiversion}.so
@@ -161,13 +156,16 @@ exit 0
 %files utils
 %{_bindir}/pipewire-monitor
 %{_bindir}/pipewire-cli
-%{_mandir}/man5/pipewire.conf.5*
 %{_mandir}/man1/pipewire-monitor.1*
 %{_mandir}/man1/pipewire-cli.1*
 %{_bindir}/spa-monitor
 %{_bindir}/spa-inspect
 
+
 %changelog
+* Fri Oct 18 2019 David King <dking@redhat.com> - 0.2.7-1
+- Rebase to 0.2.7 (#1748331)
+
 * Fri Jan 11 2019 Wim Taymans <wtaymans@redhat.com> - 0.2.5-1
 - Update to 0.2.5
 - Revert patch that requires too new meson
