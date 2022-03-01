@@ -1,6 +1,6 @@
 %global majorversion 0
 %global minorversion 3
-%global microversion 40
+%global microversion 47
 
 %global apiversion   0.3
 %global spaversion   0.2
@@ -70,6 +70,8 @@ Source0:        https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/%{ver
 ### Allow Meson < 0.59.0 to work for pipewire-jack
 ### N.B.: Remove this patch once Meson is upgraded in RHEL
 Patch50001:     pipewire-jack-allow-old-meson.patch
+Patch50002:     0001-meson-drop-required-version.patch
+Patch50003:     0001-Revert-treewide-meson.build-use-feature.allowed.patch
 
 BuildRequires:  gettext
 BuildRequires:  meson >= 0.49.0
@@ -109,6 +111,7 @@ BuildRequires:  avahi-devel
 BuildRequires:  pkgconfig(webrtc-audio-processing) >= 0.2
 BuildRequires:  libusb-devel
 BuildRequires:  readline-devel
+BuildRequires:  libcanberra-devel
 
 Requires(pre):  shadow-utils
 Requires:       %{name}-libs%{?_isa} = %{version}-%{release}
@@ -311,6 +314,7 @@ PipeWire.
     -D gstreamer-device-provider=disabled -D sdl2=disabled 			\
     -D audiotestsrc=disabled -D videotestsrc=disabled				\
     -D volume=disabled -D bluez5-codec-aptx=disabled -D roc=disabled 		\
+    -D raop=disabled -D lv2=disabled				 		\
 %ifarch s390x
     -D bluez5-codec-ldac=disabled						\
 %endif
@@ -393,6 +397,7 @@ systemctl --no-reload preset --global pipewire.socket >/dev/null 2>&1 || :
 %{_mandir}/man1/pipewire.1*
 %dir %{_datadir}/pipewire/
 %{_datadir}/pipewire/pipewire.conf
+%{_datadir}/pipewire/minimal.conf
 %{_datadir}/pipewire/filter-chain/*.conf
 %{_mandir}/man5/pipewire.conf.5*
 
@@ -409,6 +414,7 @@ systemctl --no-reload preset --global pipewire.socket >/dev/null 2>&1 || :
 %{_datadir}/spa-0.2/bluez5/bluez-hardware.conf
 %{_prefix}/lib/udev/rules.d/90-pipewire-alsa.rules
 %dir %{_libdir}/spa-%{spaversion}
+%{_libdir}/spa-%{spaversion}/aec/
 %{_libdir}/spa-%{spaversion}/alsa/
 %{_libdir}/spa-%{spaversion}/audioconvert/
 %{_libdir}/spa-%{spaversion}/audiomixer/
@@ -521,6 +527,10 @@ systemctl --no-reload preset --global pipewire.socket >/dev/null 2>&1 || :
 %endif
 
 %changelog
+* Fri Feb 18 2022 Wim Taymans <wtaymans@redhat.com> - 0.3.47-1
+- Update to 0.3.47
+  Resolves: rhbz#2055694
+
 * Mon Nov 15 2021 Neal Gompa <ngompa@centosproject.org> - 0.3.40-1
 - Update to version 0.3.40 which drops media-session service for WirePlumber
   Resolves: rhbz#2022694
