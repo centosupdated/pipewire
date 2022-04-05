@@ -8,7 +8,7 @@
 %global libversion   %{soversion}.%(bash -c '((intversion = (%{minorversion} * 100) + %{microversion})); echo ${intversion}').0
 
 # For rpmdev-bumpspec and releng automation
-%global baserelease 1
+%global baserelease 2
 
 #global snapdate   20210107
 #global gitcommit  b17db2cebc1a5ab2c01851d29c05f79cd2f262bb
@@ -261,6 +261,7 @@ Summary:        PipeWire PulseAudio implementation
 License:        MIT
 Recommends:     %{name}%{?_isa} = %{version}-%{release}
 Requires:       %{name}-libs%{?_isa} = %{version}-%{release}
+Requires:       pulseaudio-utils
 BuildRequires:  pulseaudio-libs
 Conflicts:      pulseaudio
 # Fixed pulseaudio subpackages
@@ -527,6 +528,10 @@ systemctl --no-reload preset --global pipewire.socket >/dev/null 2>&1 || :
 %endif
 
 %changelog
+* Fri Mar 11 2022 Wim Taymans <wtaymans@redhat.com> - 0.3.47-2
+- Add pulseaudio-utils as Requires for pipewire-pulseaudio
+  Resolves: rhbz#2059874
+
 * Fri Feb 18 2022 Wim Taymans <wtaymans@redhat.com> - 0.3.47-1
 - Update to 0.3.47
   Resolves: rhbz#2055694
