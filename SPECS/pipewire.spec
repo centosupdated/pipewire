@@ -8,7 +8,7 @@
 %global libversion   %{soversion}.%(bash -c '((intversion = (%{minorversion} * 100) + %{microversion})); echo ${intversion}').0
 
 # For rpmdev-bumpspec and releng automation
-%global baserelease 2
+%global baserelease 3
 
 #global snapdate   20210107
 #global gitcommit  b17db2cebc1a5ab2c01851d29c05f79cd2f262bb
@@ -61,6 +61,7 @@ Source0:        https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/%{ver
 %endif
 
 ## upstream patches
+Patch0001:	0001-spa-support-the-speakers-output-only-case-in-report_.patch
 
 ## upstreamable patches
 
@@ -528,6 +529,10 @@ systemctl --no-reload preset --global pipewire.socket >/dev/null 2>&1 || :
 %endif
 
 %changelog
+* Thu Mar 02 2023 Wim Taymans <wtaymans@redhat.com> - 0.3.47-3
+- Add patch for jack detection.
+  Resolves: rhbz#2180869
+
 * Fri Mar 11 2022 Wim Taymans <wtaymans@redhat.com> - 0.3.47-2
 - Add pulseaudio-utils as Requires for pipewire-pulseaudio
   Resolves: rhbz#2059874
